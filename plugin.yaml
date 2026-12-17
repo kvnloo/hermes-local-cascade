@@ -10,6 +10,12 @@ author: kvnloo
 license: MIT
 homepage: https://github.com/kvnloo/hermes-local-cascade
 tags: [safety, guardrails, local-llm, review, cascade]
+provides_tools:
+  - cascade_preflight
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
+  - on_session_end
 config_schema:
   mode:
     type: str
