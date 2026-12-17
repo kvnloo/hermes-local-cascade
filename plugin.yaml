@@ -1,0 +1,41 @@
+manifest_version: 2
+api_version: 1
+name: local-cascade
+version: "0.1.0"
+description: >-
+  Two-stage local review cascade for Hermes Agent: sub-millisecond deterministic
+  Tier-0 engineering guards, then a Tier-1 local SLM B=4 majority/verifier vote
+  with RAM/swap memguard backoff, escalating to the frontier only when uncertain.
+author: kvnloo
+license: MIT
+homepage: https://github.com/kvnloo/hermes-local-cascade
+tags: [safety, guardrails, local-llm, review, cascade]
+config_schema:
+  mode:
+    type: str
+    default: advise
+    description: "shadow (record only) | advise (route risky calls to human approval) | enforce (block risky calls)"
+  slm_base_url:
+    type: str
+    default: "http://127.0.0.1:11531/v1"
+    description: OpenAI-compatible base URL of the local SLM server (Ollama, vLLM, llama.cpp, MLX servers).
+  slm_health_url:
+    type: str
+    default: "http://127.0.0.1:11531/health"
+    description: Optional health endpoint; a JSON body with memguard.admit=false makes the cascade back off. Empty disables.
+  slm_model:
+    type: str
+    default: auto
+    description: Model id to request, or "auto" to use the first id from GET /models.
+  batch_n:
+    type: int
+    default: 4
+    description: Tier-1 lanes per check (B). 4 = majority/verifier vote; 1 = single greedy lane.
+  escalation_threshold:
+    type: float
+    default: 0.75
+    description: Minimum Tier-1 certainty (min of lane agreement and mean confidence) to resolve locally; below it the check escalates to Tier-2.
+  memguard_max_wait_s:
+    type: float
+    default: 2.0
+    description: Upper bound on memguard backoff before Tier-1 is skipped (never waits longer, never retries into a refusing host).
